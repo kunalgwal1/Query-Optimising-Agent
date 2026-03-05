@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Query Optimization Agent</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+</head>
+
+<body>
+
+  <!-- ═══════════════ HEADER ═══════════════ -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Query Optimization Agent</h1>
+          <p>BigQuery SQL Optimizer &nbsp;·&nbsp; Powered by Gemini &amp; AWS Bedrock</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="model-picker-wrap">
+          <label class="model-picker-label">Model</label>
+          <select class="model-picker" id="model-picker">
+            <option value="">Auto (fallback)</option>
+          </select>
+        </div>
+        <div class="header-status" id="header-status">
+          <span class="status-dot" id="status-dot"></span>
+          <span id="status-text">Checking…</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══════════════ MAIN ═══════════════ -->
+  <main class="main">
+
+    <div class="page-intro">
+      <p>Select a query to expand it, then click <strong>Optimize with AI</strong> to get a rewrite and reasoning. Use
+        the <strong>✏ edit</strong> and <strong>✕ delete</strong> icons to manage queries, or click <strong>+ Add
+          Query</strong> in any section.</p>
+    </div>
+
+    <div class="sections-grid">
+
+      <!-- 1. Time Duration -->
+      <section class="query-section section-time" id="section-timeDuration">
+        <div class="section-head">
+          <div class="section-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+          </div>
+          <div class="section-head-text">
+            <h2>Time Duration Expensive</h2>
+            <p class="section-sub">Queries with longest execution time</p>
+          </div>
+          <span class="section-count" id="count-timeDuration">0</span>
+          <button class="add-query-btn" onclick="openEditor('add','timeDuration')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            Add Query
+          </button>
+        </div>
+        <div class="query-list" id="list-timeDuration"></div>
+      </section>
+
+      <!-- 2. High Slot Usage -->
+      <section class="query-section section-slot" id="section-slotUsage">
+        <div class="section-head">
+          <div class="section-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="3" width="20" height="14" rx="2" />
+              <line x1="8" y1="21" x2="16" y2="21" />
+              <line x1="12" y1="17" x2="12" y2="21" />
+            </svg>
+          </div>
+          <div class="section-head-text">
+            <h2>High Slot Usage</h2>
+            <p class="section-sub">Queries consuming the most compute slots</p>
+          </div>
+          <span class="section-count" id="count-slotUsage">0</span>
+          <button class="add-query-btn" onclick="openEditor('add','slotUsage')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            Add Query
+          </button>
+        </div>
+        <div class="query-list" id="list-slotUsage"></div>
+      </section>
+
+      <!-- 3. High Cost -->
+      <section class="query-section section-cost" id="section-highCost">
+        <div class="section-head">
+          <div class="section-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="1" x2="12" y2="23" />
+              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+            </svg>
+          </div>
+          <div class="section-head-text">
+            <h2>High Cost</h2>
+            <p class="section-sub">Queries with highest estimated spend</p>
+          </div>
+          <span class="section-count" id="count-highCost">0</span>
+          <button class="add-query-btn" onclick="openEditor('add','highCost')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            Add Query
+          </button>
+        </div>
+        <div class="query-list" id="list-highCost"></div>
+      </section>
+
+      <!-- 4. Highest Data Scan -->
+      <section class="query-section section-scan" id="section-dataScan">
+        <div class="section-head">
+          <div class="section-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <ellipse cx="12" cy="5" rx="9" ry="3" />
+              <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
+              <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+            </svg>
+          </div>
+          <div class="section-head-text">
+            <h2>Highest Data Scan</h2>
+            <p class="section-sub">Queries scanning the most data</p>
+          </div>
+          <span class="section-count" id="count-dataScan">0</span>
+          <button class="add-query-btn" onclick="openEditor('add','dataScan')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            Add Query
+          </button>
+        </div>
+        <div class="query-list" id="list-dataScan"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ═══════════════ EDITOR MODAL (Add / Edit Query) ═══════════════ -->
+  <div class="modal-overlay" id="editor-modal-overlay" style="display:none;">
+    <div class="modal editor-modal">
+      <div class="modal-header">
+        <div class="modal-title-row">
+          <div class="modal-icon editor-modal-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+            </svg>
+          </div>
+          <h3 class="modal-title" id="editor-title">Add Query</h3>
+        </div>
+        <button class="modal-close" onclick="closeEditorModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="editor-body">
+        <div class="editor-field">
+          <label class="editor-label" for="editor-label">Query Name</label>
+          <input type="text" id="editor-label" class="editor-input" placeholder="e.g. Daily revenue aggregation" />
+        </div>
+        <div class="editor-field">
+          <label class="editor-label" for="editor-sql">SQL Query</label>
+          <textarea id="editor-sql" class="editor-textarea"
+            placeholder="SELECT ...&#10;FROM `project.dataset.table`&#10;WHERE ..."></textarea>
+        </div>
+        <p class="editor-error" id="editor-error" style="display:none;"></p>
+        <div class="editor-actions">
+          <button class="editor-cancel-btn" id="editor-cancel-btn">Cancel</button>
+          <button class="editor-save-btn" id="editor-save-btn">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ OPTIMIZATION MODAL ═══════════════ -->
+  <div class="modal-overlay" id="modal-overlay" style="display:none;" onclick="closeModal(event)">
+    <div class="modal" id="modal">
+      <div class="modal-header">
+        <div class="modal-title-row">
+          <div class="modal-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+            </svg>
+          </div>
+          <h3 class="modal-title" id="modal-title">Optimization Result</h3>
+        </div>
+        <button class="modal-close" onclick="_doClose()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Loading -->
+      <div class="modal-loading" id="modal-loading">
+        <div class="spinner"></div>
+        <div class="loading-text-wrap">
+          <p id="modal-loading-msg">Sending query to AI model…</p>
+          <p class="loading-sub">This usually takes 10–30 seconds. Please wait.</p>
+        </div>
+      </div>
+
+      <!-- Error -->
+      <div class="modal-error" id="modal-error" style="display:none;">
+        <div class="error-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+        </div>
+        <p class="error-msg" id="modal-error-msg"></p>
+      </div>
+
+      <!-- Result -->
+      <div class="modal-result" id="modal-result" style="display:none;">
+
+        <div class="result-model-badge" id="result-model-badge" style="display:none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+          </svg>
+          Answered by <strong id="result-model-name"></strong>
+        </div>
+
+        <!-- Validation Status -->
+        <div class="validation-status" id="validation-status" style="display:none;">
+          <div class="validation-icon" id="validation-icon">
+            <!-- Icon injected by JS -->
+          </div>
+          <span id="validation-text">Checking syntax...</span>
+        </div>
+
+        <div class="result-section">
+          <div class="result-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+            Optimized Query
+          </div>
+          <div class="code-block-wrap">
+            <button class="copy-btn" onclick="copyCode('optimized-code')" title="Copy">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+            </button>
+            <pre class="code-block" id="optimized-code"></pre>
+          </div>
+        </div>
+        <div class="result-section">
+          <div class="result-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+            Why It's Better — Reasoning
+          </div>
+          <div class="reasoning-block" id="reasoning-block"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>Query Optimization Agent &nbsp;·&nbsp; Data Warehouse Team</p>
+  </footer>
+
+  <script src="/static/script.js"></script>
+</body>
+
+</html>
